@@ -560,4 +560,76 @@ test.describe("CHKDSK // SIDE-B Production QA", () => {
     const secondOption = listbox.getByRole("option").nth(1);
     await expect(secondOption).toHaveAttribute("aria-selected", "true");
   });
+
+  test("Animations: homepage & 404 execute live CSS animations, drive scan indicators, and zero overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Homepage renders RetroPageShell with active CRT animations
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator(".crt-power-on")).toBeVisible();
+    const homeAnims = await page.evaluate(
+      () => document.getAnimations().length
+    );
+    expect(homeAnims).toBeGreaterThan(0);
+
+    // 404 page executes scanlines, light band, circuit grid, and dust animations without overflow
+    await page.goto("/missing-animation-check", { waitUntil: "networkidle" });
+    await expect(page.locator(".crt-power-on")).toBeVisible();
+    await expect(page.locator(".crt-scanlines")).toBeAttached();
+    await expect(page.locator(".crt-light-band")).toBeAttached();
+    await expect(page.locator(".crt-circuit-grid")).toBeAttached();
+
+    const scanlineAnimName = await page
+      .locator(".crt-scanlines")
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(scanlineAnimName).not.toBe("none");
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow).toBe(false);
+
+    // Terminal error command triggers error glitch line
+    const termInput = page.getByLabel(/recovery terminal command input/i);
+    await termInput.fill("INVALIDCMD");
+    await page.getByRole("button", { name: /run recovery terminal command/i }).click();
+    await expect(page.locator(".term-error-glitch")).toBeVisible();
+
+    // Inserting Disk Side-B activates drive LED blink, spindle spin, and scanning beam
+    await page.getByRole("button", { name: /Insert Disk Side-B/i }).click();
+    await expect(page.locator(".drive-led-blink")).toBeVisible();
+    await expect(page.locator(".floppy-spindle-spin")).toBeVisible();
+    await expect(page.locator(".sector-scan-beam")).toBeVisible();
+  });
+
+  test("Animations: prefers-reduced-motion disables scanlines/animations and reveals Transmission immediately", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/reduced-motion-check", { waitUntil: "networkidle" });
+
+    const scanlinesDisplay = await page
+      .locator(".crt-scanlines")
+      .evaluate((el) => getComputedStyle(el).display);
+    expect(scanlinesDisplay).toBe("none");
+
+    const powerOnAnim = await page
+      .locator(".crt-power-on")
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(powerOnAnim).toBe("none");
+
+    // Mount Side-B immediately and salvage all 3 sectors
+    await page.keyboard.press("F2");
+    await expect(page.getByText(/SALVAGED: 0\/3/i)).toBeVisible();
+    await page.getByRole("button", { name: "Salvage sector 12" }).click();
+    await page.getByRole("button", { name: "Salvage sector 27" }).click();
+    await page.getByRole("button", { name: "Salvage sector 44" }).click();
+
+    // Open Forgotten Transmission and lock all 3 frames -> immediate full reveal
+    await page.getByRole("button", { name: /OPEN FORGOTTEN TRANSMISSION — 1998/i }).click();
+    await page.getByRole("button", { name: /Lock FRAME A \/\/ CARRIER SYNC/i }).click();
+    await page.getByRole("button", { name: /Lock FRAME B \/\/ PARITY CHECK/i }).click();
+    await page.getByRole("button", { name: /Lock FRAME C \/\/ PAYLOAD DECODE/i }).click();
+
+    await expect(page.getByText(/SYSOP-01 \/\/ NOVEMBER 29, 1998/i)).toBeVisible();
+  });
 });

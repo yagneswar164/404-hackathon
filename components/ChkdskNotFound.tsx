@@ -192,7 +192,7 @@ export function ChkdskNotFound() {
     if (bootDone) return;
     const timer = window.setTimeout(() => {
       setBootStep((prev) => prev + 1);
-    }, 320);
+    }, 260);
     return () => window.clearTimeout(timer);
   }, [bootDone, bootStep]);
 
@@ -667,18 +667,40 @@ export function ChkdskNotFound() {
     : "SIDE-A MOUNTED";
 
   return (
-    <div className="relative min-h-screen bg-[#1a1a16] text-[#ffcf7b] flex flex-col">
+    <div className="relative min-h-screen bg-[#050807] text-[#FFB000] flex flex-col">
       <a
         href="#chkdsk-main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:bg-[#ffcf7b] focus:text-[#1a1a16] focus:font-bold focus:text-sm"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:bg-[#39FF88] focus:text-[#050807] focus:font-bold focus:text-sm"
       >
         Skip to main content
       </a>
 
       <div
+        className="crt-circuit-grid pointer-events-none fixed inset-0 z-0"
+        aria-hidden="true"
+      />
+      <div
         className="crt-scanlines pointer-events-none fixed inset-0 z-40"
         aria-hidden="true"
       />
+      <div
+        className="crt-light-band pointer-events-none fixed inset-x-0 top-0 z-30"
+        aria-hidden="true"
+      />
+      <div
+        className="crt-noise pointer-events-none fixed inset-0 z-30"
+        aria-hidden="true"
+      />
+      <div
+        className="crt-vignette pointer-events-none fixed inset-0 z-30"
+        aria-hidden="true"
+      />
+      <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden" aria-hidden="true">
+        <span className="crt-dust absolute top-[18%] left-[12%] w-1 h-1 bg-[#39FF88]/40 rounded-full" />
+        <span className="crt-dust absolute top-[42%] left-[78%] w-1 h-1 bg-[#FFB000]/35 rounded-full" style={{ animationDelay: "2.1s" }} />
+        <span className="crt-dust absolute top-[68%] left-[28%] w-1 h-1 bg-[#00E5FF]/35 rounded-full" style={{ animationDelay: "4.3s" }} />
+        <span className="crt-dust absolute top-[82%] left-[64%] w-1 h-1 bg-[#39FF88]/30 rounded-full" style={{ animationDelay: "1.4s" }} />
+      </div>
 
       {showTransmission && (
         <ForgottenTransmissionModal
@@ -701,45 +723,60 @@ export function ChkdskNotFound() {
 
       {showSysop && <SysopDialog onClose={() => setShowSysop(false)} />}
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl flex-1 flex flex-col px-3 py-3 sm:px-6 sm:py-5 gap-3">
-        {/* Top Status Strip */}
-        <header className="crt-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 font-bold tracking-wider">
-            <span className="bg-[#ffcf7b] text-[#1a1a16] px-1.5 py-0.5">
-              CHKDSK // SIDE-B
-            </span>
-            <span className="text-[#b8ab8e] hidden sm:inline">v2.4 (1998)</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`px-2 py-0.5 border font-bold ${
-                diskSide === "B"
-                  ? "border-[#9dff7a] text-[#9dff7a]"
-                  : "border-[#ffcf7b] text-[#ffcf7b]"
-              }`}
-            >
-              {diskSide === "A" ? "DISK A: PRIMARY" : "DISK B: BACKUP"}
-            </span>
-            <span className="px-2 py-0.5 border border-[#ff8a5b] text-[#ff8a5b] font-bold">
-              HTTP 404
-            </span>
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-pressed={soundEnabled}
-              className="px-2.5 py-1 border border-[#666258] text-[#b8ab8e] hover:border-[#ffcf7b] hover:text-[#ffcf7b] cursor-pointer min-h-[32px]"
-            >
-              AUDIO: {soundEnabled ? "ON" : "MUTED"}
-            </button>
-          </div>
-        </header>
-
+      {!bootDone && (
         <BootSequence
           bootDone={bootDone}
           bootLines={bootLines}
           bootStep={bootStep}
           onSkipBoot={handleSkipBoot}
         />
+      )}
+
+      <div
+        className={`${
+          bootDone ? "crt-power-on" : "opacity-0 pointer-events-none"
+        } relative z-10 mx-auto w-full max-w-6xl flex-1 flex flex-col px-3 py-3 sm:px-6 sm:py-5 gap-3`}
+      >
+        {/* Top Status Strip */}
+        <header className="crt-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 font-bold tracking-wider">
+            <span className="bg-[#39FF88] text-[#050807] px-1.5 py-0.5">
+              CHKDSK // SIDE-B
+            </span>
+            <span className="text-[#82948A] hidden sm:inline">v2.4 (1998)</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`px-2 py-0.5 border font-bold ${
+                diskSide === "B"
+                  ? "border-[#39FF88] text-[#39FF88]"
+                  : "border-[#FFB000] text-[#FFB000]"
+              }`}
+            >
+              {diskSide === "A" ? "DISK A: PRIMARY" : "DISK B: BACKUP"}
+            </span>
+            <span className="px-2 py-0.5 border border-[#FF4545] text-[#FF4545] font-bold">
+              HTTP 404
+            </span>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundEnabled}
+              className="retro-btn px-2.5 py-1 border border-[#244031] text-[#82948A] hover:border-[#39FF88] hover:text-[#39FF88] cursor-pointer min-h-[32px]"
+            >
+              AUDIO: {soundEnabled ? "ON" : "MUTED"}
+            </button>
+          </div>
+        </header>
+
+        {bootDone && (
+          <BootSequence
+            bootDone={bootDone}
+            bootLines={bootLines}
+            bootStep={bootStep}
+            onSkipBoot={handleSkipBoot}
+          />
+        )}
 
         {/* Main 2-Column Workspace */}
         <main
@@ -753,56 +790,56 @@ export function ChkdskNotFound() {
               aria-labelledby="error-heading"
               className="crt-panel p-4 flex flex-col gap-3"
             >
-              <div className="flex items-start justify-between gap-2 border-b border-[#666258] pb-2.5">
+              <div className="flex items-start justify-between gap-2 border-b border-[#244031] pb-2.5">
                 <h1
                   id="error-heading"
-                  className="text-base sm:text-xl font-bold tracking-wide text-[#ffcf7b]"
+                  className="crt-glow text-base sm:text-xl font-bold tracking-wide text-[#FFB000]"
                 >
                   {dynamicError.headline}
                   <span
-                    className="crt-cursor inline-block ml-1.5 text-[#ffcf7b]"
+                    className="crt-cursor inline-block ml-1.5 text-[#39FF88]"
                     aria-hidden="true"
                   >
                     █
                   </span>
                 </h1>
               </div>
-              <p className="text-sm leading-relaxed text-[#ffcf7b]">
+              <p className="text-sm leading-relaxed text-[#FFB000]">
                 The requested path{" "}
-                <code className="bg-[#1a1a16] border border-[#666258] px-1.5 py-0.5 text-[#ff8a5b] break-words">
+                <code className="bg-[#050807] border border-[#244031] px-1.5 py-0.5 text-[#FF4545] break-words">
                   {pathname}
                 </code>{" "}
                 {dynamicError.sub}
               </p>
-              <p className="text-xs text-[#b8ab8e]">
+              <p className="text-xs text-[#82948A]">
                 6 verified routes survived on this disk. Select a suggested
                 match below or browse the directory to continue.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Link
                   href="/"
-                  className="px-4 py-2.5 bg-[#ffcf7b] text-[#1a1a16] font-bold text-sm hover:bg-[#9dff7a] transition-colors min-h-[44px] inline-flex items-center"
+                  className="retro-btn px-4 py-2.5 bg-[#39FF88] text-[#050807] font-bold text-sm hover:bg-[#FFB000] min-h-[44px] inline-flex items-center"
                 >
                   Return to Root (/)
                 </Link>
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-2.5 border-2 border-[#666258] text-[#ffcf7b] text-sm hover:border-[#ffcf7b] hover:bg-[#2c2b22] transition-colors cursor-pointer min-h-[44px]"
+                  className="retro-btn px-4 py-2.5 border-2 border-[#244031] text-[#FFB000] text-sm hover:border-[#FFB000] hover:bg-[#09150f] cursor-pointer min-h-[44px]"
                 >
                   [Esc] Go Back
                 </button>
                 <button
                   type="button"
                   onClick={() => termInputRef.current?.focus()}
-                  className="px-4 py-2.5 border-2 border-[#666258] text-[#9dff7a] text-sm hover:border-[#9dff7a] hover:bg-[#2c2b22] transition-colors cursor-pointer min-h-[44px]"
+                  className="retro-btn px-4 py-2.5 border-2 border-[#244031] text-[#00E5FF] text-sm hover:border-[#00E5FF] hover:bg-[#09150f] cursor-pointer min-h-[44px]"
                 >
                   Search / Recover
                 </button>
               </div>
               {/* Intelligent Route Recovery */}
-              <div className="border border-[#666258] bg-[#1a1a16] p-3 flex flex-col gap-2">
-                <div className="text-xs uppercase tracking-wider text-[#9dff7a] font-bold">
+              <div className="border border-[#244031] bg-[#050807] p-3 flex flex-col gap-2">
+                <div className="text-xs uppercase tracking-wider text-[#39FF88] font-bold">
                   INTELLIGENT ROUTE RECOVERY (CLOSEST MATCHES)
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -810,20 +847,20 @@ export function ChkdskNotFound() {
                     <Link
                       key={match.route.path}
                       href={match.route.path}
-                      className="flex flex-col gap-0.5 px-2.5 py-2 border border-[#666258] hover:border-[#ffcf7b] hover:bg-[#2c2b22] text-xs transition-colors min-h-[40px]"
+                      className="retro-btn flex flex-col gap-0.5 px-2.5 py-2 border border-[#244031] hover:border-[#39FF88] hover:bg-[#09150f] text-xs min-h-[40px]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-bold text-[#ffcf7b]">
+                        <span className="font-bold text-[#FFB000]">
                           {match.route.path}{" "}
-                          <span className="font-normal text-[#b8ab8e]">
+                          <span className="font-normal text-[#82948A]">
                             — {match.route.title}
                           </span>
                         </span>
-                        <span className="text-[#9dff7a] shrink-0">
+                        <span className="text-[#39FF88] shrink-0 font-bold">
                           {match.confidence}% match
                         </span>
                       </div>
-                      <span className="text-[#b8ab8e] text-[10px] leading-tight">
+                      <span className="text-[#82948A] text-[10px] leading-tight">
                         {match.route.description}
                       </span>
                     </Link>
@@ -869,6 +906,7 @@ export function ChkdskNotFound() {
               diskSide={diskSide}
               floppyAnim={floppyAnim}
               isScanning={isScanning}
+              isRecovering={recoveringSectors.length > 0}
               scanPercent={scanPercent}
               driveStatus={driveStatus}
               onFlipDisk={handleFlipDisk}
@@ -891,12 +929,12 @@ export function ChkdskNotFound() {
         </main>
 
         {/* Bottom Function-Key Bar */}
-        <footer className="crt-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#b8ab8e]">
+        <footer className="crt-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#82948A]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link
               href="/"
               aria-label="Return to Home page (H)"
-              className="text-[#ffcf7b] hover:text-[#9dff7a] font-bold"
+              className="text-[#39FF88] hover:text-[#FFB000] font-bold"
             >
               [H] Home /
             </Link>
@@ -909,7 +947,7 @@ export function ChkdskNotFound() {
               aria-label={
                 showHelp ? "Close Help overlay (F1)" : "Open Help overlay (F1)"
               }
-              className="text-[#ffcf7b] hover:text-[#9dff7a] cursor-pointer"
+              className="retro-btn text-[#FFB000] hover:text-[#39FF88] cursor-pointer px-1"
             >
               [F1] Help
             </button>
@@ -921,7 +959,7 @@ export function ChkdskNotFound() {
                   ? "Eject SIDE-B disk (F2)"
                   : "Insert SIDE-B disk (F2)"
               }
-              className="text-[#ffcf7b] hover:text-[#9dff7a] cursor-pointer"
+              className="retro-btn text-[#FFB000] hover:text-[#39FF88] cursor-pointer px-1"
             >
               [F2] {diskSide === "B" ? "Eject SIDE-B" : "Insert SIDE-B"}
             </button>
@@ -931,7 +969,7 @@ export function ChkdskNotFound() {
               type="button"
               onClick={handleBack}
               aria-label="Go back (Escape)"
-              className="text-[#ffcf7b] hover:text-[#9dff7a] cursor-pointer"
+              className="retro-btn text-[#FFB000] hover:text-[#39FF88] cursor-pointer px-1"
             >
               [Esc] Back
             </button>
@@ -939,12 +977,12 @@ export function ChkdskNotFound() {
               type="button"
               onClick={toggleSound}
               aria-label={soundEnabled ? "Mute audio (M)" : "Enable audio (M)"}
-              className="text-[#ffcf7b] hover:text-[#9dff7a] cursor-pointer"
+              className="retro-btn text-[#FFB000] hover:text-[#39FF88] cursor-pointer px-1"
             >
               [M] Sound: {soundEnabled ? "ON" : "OFF"}
             </button>
           </div>
-          <span>INSERT DISK 404 // SIDE-B</span>
+          <span className="text-[#00E5FF]">INSERT DISK 404 // SIDE-B</span>
         </footer>
       </div>
     </div>
