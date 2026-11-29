@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+:root {
+  --crt-bg: #1a1a16;
+  --crt-surface: #23231d;
+  --crt-surface-hover: #2c2b22;
+  --bezel-ridge: #666258;
+  --bezel-highlight: #8a8476;
+  --bezel-shadow: #0f0f0c;
+  --amber-phosphor: #ffcf7b;
+  --amber-muted: #b8ab8e;
+  --inode-green: #9dff7a;
+  --sector-warn: #ff8a5b;
+}
+
+@theme inline {
+  --color-background: var(--crt-bg);
+  --color-foreground: var(--amber-phosphor);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background-color: var(--crt-bg);
+  color: var(--amber-phosphor);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Classic late-1990s beveled window border + subtle CRT depth */
+.crt-panel {
+  background-color: var(--crt-surface);
+  border: 2px solid var(--bezel-ridge);
+  box-shadow:
+    inset 1px 1px 0 var(--bezel-highlight),
+    inset -1px -1px 0 var(--bezel-shadow),
+    0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.crt-glow {
+  text-shadow: 0 0 8px rgba(255, 207, 123, 0.28);
+}
+
+/* Subtle horizontal CRT scanlines overlay */
+.crt-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 207, 123, 0.03) 0px,
+    rgba(255, 207, 123, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes floppy-insert {
+  0% { transform: translateY(-110%); }
+  60% { transform: translateY(6%); }
+  80% { transform: translateY(-3%); }
+  100% { transform: translateY(0%); }
+}
+
+@keyframes floppy-eject {
+  0% { transform: translateY(0%); }
+  100% { transform: translateY(-110%); }
+}
+
+.floppy-inserting {
+  animation: floppy-insert 0.55s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+
+.floppy-ejecting {
+  animation: floppy-eject 0.35s ease-in forwards;
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.crt-cursor {
+  animation: cursor-blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes sector-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.sector-pulse {
+  animation: sector-pulse 1.5s ease-in-out infinite;
+}
+
+/* High-visibility keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--amber-phosphor);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-cursor,
+  .sector-pulse {
+    animation: none !important;
+  }
+  .crt-glow {
+    text-shadow: none;
+  }
+  .floppy-inserting,
+  .floppy-ejecting {
+    animation: none !important;
+  }
+  .crt-scanlines {
+    display: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
