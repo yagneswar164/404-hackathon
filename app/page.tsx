@@ -38,6 +38,12 @@ export default function HomePage() {
             Open /archive
           </Link>
           <Link
+            href="/showcase"
+            className="retro-btn px-4 py-2.5 border-2 border-[#FFB000] text-[#FFB000] font-bold text-sm hover:bg-[#FFB000] hover:text-[#050807]"
+          >
+            Project Showcase (/showcase)
+          </Link>
+          <Link
             href="/projects/lost-prototype"
             className="retro-btn px-4 py-2.5 border-2 border-[#00E5FF] text-[#00E5FF] text-sm hover:bg-[#00E5FF] hover:text-[#050807] font-bold"
           >

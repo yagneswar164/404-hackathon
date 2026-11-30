@@ -632,4 +632,39 @@ test.describe("CHKDSK // SIDE-B Production QA", () => {
 
     await expect(page.getByText(/SYSOP-01 \/\/ NOVEMBER 29, 1998/i)).toBeVisible();
   });
+
+  test("Showcase (/showcase): HTTP 200, interactive INSERT DISK, feature tabs, audit stats, and 360px mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const res = await page.goto("/showcase", { waitUntil: "networkidle" });
+    expect(res?.status()).toBe(200);
+
+    // Hero & all sections render cleanly
+    await expect(page.getByRole("heading", { name: /SIDE-B \/\/ CHKDSK/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /01 \/\/ PROJECT ORIGIN/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /02 \/\/ INTERACTIVE FEATURES/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /03 \/\/ TECHNOLOGY STACK/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /04 \/\/ DEVELOPMENT TIMELINE/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /05 \/\/ TESTING & QUALITY ASSURANCE/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /06 \/\/ THE FORGOTTEN TRANSMISSION/i })).toBeVisible();
+
+    // Interactive INSERT DISK button mounts Side-B demo
+    await page.getByRole("button", { name: /^INSERT DISK$/i }).click();
+    await expect(page.getByText(/3 orphaned blocks detected/i)).toBeVisible();
+
+    // Interactive feature tabs & live fuzzy matcher
+    const matcherInput = page.getByLabel(/Test missing route path/i);
+    await matcherInput.fill("/contcat");
+    await expect(page.getByRole("link", { name: /\/contact/i }).first()).toBeVisible();
+
+    await page.getByRole("tab", { name: /Floppy & Sector Salvage/i }).click();
+    await expect(page.getByText(/64-BLOCK PLATTER SCAN/i)).toBeVisible();
+
+    // Mobile 360px has zero horizontal overflow
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.waitForTimeout(200);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow).toBe(false);
+  });
 });
